@@ -16,10 +16,12 @@ public class Cart {
         products.add(product);
     }
 
-    public boolean delete(Long id) {
-        return products.removeIf(product ->
-                product.id.equals(id)
-        );
+    public void delete(Long id) {
+        boolean deleted = products.removeIf(product -> product.id.equals(id));
+
+        if(!deleted){
+            throw new ProductNotFoundInCartException ("Product not found in cart");
+        }
     }
 
     public List<Product> getProducts() {

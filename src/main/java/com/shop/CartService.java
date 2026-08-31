@@ -3,7 +3,6 @@ package com.shop;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CartService {
@@ -16,18 +15,15 @@ public class CartService {
         this.cart = cart;
     }
 
-    public boolean add(Long id) {
-        Optional<Product> product = productRepository.findById(id);
-        if (product.isEmpty()) {
-            return false;
-        }
+    public void add(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
-        cart.add(product.get());
-        return true;
+        cart.add(product);
     }
 
-    public boolean delete(Long id) {
-        return cart.delete(id);
+    public void delete(Long id) {
+        cart.delete(id);
     }
 
     public List<Product> getProducts() {

@@ -1,9 +1,7 @@
-import com.shop.AppConfig;
-import com.shop.CartService;
-import com.shop.Product;
-import com.shop.ProductRepository;
+import com.shop.*;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 public class Main {
@@ -12,9 +10,9 @@ public class Main {
 
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
         ProductRepository productRepository = context.getBean(ProductRepository.class);
-        productRepository.create(new Product("apple", 10));
-        productRepository.create(new Product("banana", 15));
-        productRepository.create(new Product("grape", 20));
+        productRepository.create(new Product("apple", BigDecimal.valueOf(10)));
+        productRepository.create(new Product("banana", BigDecimal.valueOf(15)));
+        productRepository.create(new Product("grape", BigDecimal.valueOf(20)));
 
         CartService cartService = context.getBean(CartService.class);
 
@@ -42,22 +40,22 @@ public class Main {
                 case 2 -> {
                     System.out.print("Enter product id: ");
                     Long id = scanner.nextLong();
-                    boolean added = cartService.add(id);
-                    if (added) {
+                    try {
+                        cartService.add(id);
                         System.out.println("Product added to cart");
-                    } else {
-                        System.out.println("Product not found");
+                    } catch (ProductNotFoundException e) {
+                        System.out.println(e.getMessage());
                     }
                 }
 
                 case 3 -> {
                     System.out.print("Enter product id: ");
                     Long id = scanner.nextLong();
-                    boolean deleted = cartService.delete(id);
-                    if (deleted) {
+                    try {
+                        cartService.delete(id);
                         System.out.println("Product deleted from cart");
-                    } else {
-                        System.out.println("Product not found in cart");
+                    } catch (ProductNotFoundInCartException e) {
+                        System.out.println(e.getMessage());
                     }
                 }
 
